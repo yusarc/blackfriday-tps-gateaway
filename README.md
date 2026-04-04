@@ -195,8 +195,8 @@ The folders reflect the major layers of the project: simulation, streaming, stor
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
+git clone https://github.com/yusarc/blackfriday-tps-gateway.git
+cd blackfriday-tps-gateway
 ```
 
 ### 2. Start the stack
