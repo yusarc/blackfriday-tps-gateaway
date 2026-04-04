@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   zookeeper:
     image: confluentinc/cp-zookeeper:7.6.0
@@ -111,6 +109,17 @@ services:
       - ./flink-job:/opt/flink/job
     restart: unless-stopped
 
+  metabase:
+    image: metabase/metabase:latest
+    container_name: metabase
+    depends_on:
+      - postgres
+    environment:
+      MB_DB_FILE: /metabase-data/metabase.db
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./infra/metabase:/metabase-data
+
 volumes:
   pgdata:
-
