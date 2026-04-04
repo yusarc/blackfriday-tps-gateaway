@@ -238,16 +238,6 @@ This project demonstrates the practical integration of multiple data engineering
 
 It also highlights an important architectural lesson: dashboard sharing and observability are not only about visual design, but also about deployment topology, persistence, and accessibility constraints.[4][5]
 
-## Limitations
-
-The project is currently optimized for local execution and demonstration rather than cloud-native production deployment.
-
-Known limitations include:
-
-- Public dashboard sharing is limited when Metabase is hosted only on `localhost`.[5][4]
-- The current stack is designed for local orchestration.
-- The data is synthetic and intended for engineering demonstration rather than real-world financial decision making.
-
 
 ## Author
 
