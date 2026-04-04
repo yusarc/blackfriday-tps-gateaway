@@ -30,6 +30,69 @@ The pipeline follows this flow:
        | payments           |                    | metrics                | metrics            | trends
 ```
 
+
+
+
+
+```mermaid
+flowchart LR
+    subgraph Dev["Developer Environment"]
+        IDE["VS Code / Git / Docker Desktop"]
+        GH["GitHub Repo"]
+        IDE --- GH
+    end
+
+    subgraph DockerNet["Docker Network (docker compose)"]
+        subgraph Streaming["Streaming Layer"]
+            SIM["Simulator\n(Python container)"]
+            KAFKA["Kafka\n(cp-kafka)"]
+            ZK["Zookeeper\n(cp-zookeeper)"]
+        end
+
+        subgraph Processing["Processing Layer"]
+            CONS["Consumer\n(Python container)"]
+            subgraph Flink["Flink Cluster"]
+                JM["Flink JobManager"]
+                TM["Flink TaskManager"]
+                JOB["Flink Job\n(PyFlink-style logic)"]
+                JM --> TM
+                JOB --> JM
+            end
+        end
+
+        subgraph Storage["Storage Layer"]
+            PG["PostgreSQL\nbf_payments DB\n(payments, tps_metrics)"]
+            PGADMIN["pgAdmin"]
+        end
+
+        subgraph BI["BI / Dashboard Layer"]
+            MB["Metabase\nDashboards"]
+        end
+    end
+
+    subgraph UserUI["User Interface"]
+        BROWSER["Browser\n(Metabase dashboard)"]
+    end
+
+    %% Edges
+    SIM -->|"payments_raw"| KAFKA
+    KAFKA --> CONS
+    KAFKA --> JOB
+
+    CONS -->|"INSERT payments"| PG
+    JOB -->|"UPSERT tps_metrics"| PG
+
+    PGADMIN --> PG
+    MB --> PG
+
+    BROWSER --> MB
+
+    IDE -->|"docker compose up"| DockerNet
+```
+
+
+
+
 ### Components
 
 - **Simulator** generates synthetic payment events representing Black Friday traffic behavior.
@@ -185,15 +248,6 @@ Known limitations include:
 - The current stack is designed for local orchestration.
 - The data is synthetic and intended for engineering demonstration rather than real-world financial decision making.
 
-## Future improvements
-
-Potential next steps for extending the project include:
-
-- Deploying the stack to a cloud platform for public dashboard access
-- Adding dbt-based transformations on top of PostgreSQL outputs
-- Introducing anomaly detection or fraud scoring layers
-- Exporting curated analytical marts for downstream analytics
-- Adding CI/CD, tests, and infrastructure automation
 
 ## Author
 
